@@ -1,4 +1,4 @@
-const String studenId = '22P0179';
+const String studentId = '22P0179';
 
 const String phonePrefix = '011';
 
