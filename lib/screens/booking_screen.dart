@@ -163,9 +163,10 @@ class _BookingScreenState extends State<BookingScreen> {
               onTap: _pickDate,
               decoration: const InputDecoration(
                 labelText: 'Date *',
-                hintText: 'Choose a date',
+                hintText: 'Tap to pick a date',
                 suffixIcon: Icon(Icons.calendar_today),
               ),
+
               validator: validateDate,
             ),
             const SizedBox(height: 12),
@@ -176,9 +177,10 @@ class _BookingScreenState extends State<BookingScreen> {
               onTap: _pickTime,
               decoration: const InputDecoration(
                 labelText: 'Time *',
-                hintText: 'Choose a time',
+                hintText: 'Tap to pick a time',
                 suffixIcon: Icon(Icons.access_time),
               ),
+
               validator: validateTime,
             ),
             const SizedBox(height: 24),
