@@ -5,6 +5,7 @@ import '../contract/service_scope.dart';
 import '../contract/services.dart';
 import '../theme.dart';
 import '../variant.dart';
+import 'doctors_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -37,14 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _openDoctors() {
-    // TEMPORARY until Screen 2 exists
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Signed in as ${ServiceScope.of(context).auth.currentEmail}',
-        ),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => const DoctorsScreen()));
   }
 
   Future<void> _submit({required bool register}) async {
@@ -85,7 +81,17 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.local_hospital, size: 72, color: kPrimary),
+                const Center(
+                  child: CircleAvatar(
+                    radius: 56,
+                    backgroundColor: kTint,
+                    child: Icon(
+                      Icons.local_hospital_rounded,
+                      size: 72,
+                      color: kPrimary,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 8),
                 const Text(
                   'MediBook',
