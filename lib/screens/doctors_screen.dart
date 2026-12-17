@@ -62,7 +62,13 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
 
   void _openBooking(Doctor d) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => BookingScreen(doctor: d)),
+      MaterialPageRoute(
+        builder: (_) => BookingScreen(
+          doctorId: d.id,
+          doctorName: d.name,
+          city: d.city,
+        ),
+      ),
     );
   }
   @override
