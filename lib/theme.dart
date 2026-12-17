@@ -1,3 +1,5 @@
+import 'dart:ui' show PointMode, lerpDouble;
+
 import 'package:flutter/material.dart';
 
 const Color kPrimary = Color(0xFF00897B);
@@ -23,6 +25,103 @@ const TextStyle kSecondaryStyle = TextStyle(
 );
 const TextStyle kErrorStyle = TextStyle(fontSize: 14, color: kError);
 
+/// An [OutlineInputBorder] drawn with dots instead of a solid line.
+class DottedInputBorder extends OutlineInputBorder {
+  const DottedInputBorder({
+    super.borderSide,
+    super.borderRadius,
+    super.gapPadding,
+  });
+
+  static const double _dotSpacing = 5;
+
+  // Flutter copies and animates borders (focus, error), so these must return
+  // a dotted border too.
+  @override
+  DottedInputBorder copyWith({
+    BorderSide? borderSide,
+    BorderRadius? borderRadius,
+    double? gapPadding,
+  }) => DottedInputBorder(
+    borderSide: borderSide ?? this.borderSide,
+    borderRadius: borderRadius ?? this.borderRadius,
+    gapPadding: gapPadding ?? this.gapPadding,
+  );
+
+  @override
+  DottedInputBorder scale(double t) => DottedInputBorder(
+    borderSide: borderSide.scale(t),
+    borderRadius: borderRadius * t,
+    gapPadding: gapPadding * t,
+  );
+
+  static DottedInputBorder _lerp(
+    DottedInputBorder a,
+    DottedInputBorder b,
+    double t,
+  ) => DottedInputBorder(
+    borderSide: BorderSide.lerp(a.borderSide, b.borderSide, t),
+    borderRadius: BorderRadius.lerp(a.borderRadius, b.borderRadius, t)!,
+    gapPadding: b.gapPadding,
+  );
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) =>
+      a is DottedInputBorder ? _lerp(a, this, t) : super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) =>
+      b is DottedInputBorder ? _lerp(this, b, t) : super.lerpTo(b, t);
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0.0,
+    double gapPercentage = 0.0,
+    TextDirection? textDirection,
+  }) {
+    if (borderSide.style == BorderStyle.none) return;
+
+    final outline = borderRadius.toRRect(rect).deflate(borderSide.width / 2);
+
+    // The space on the top edge where the floating label sits.
+    var gapLeft = 0.0;
+    var gapRight = 0.0;
+    if (gapStart != null && gapExtent > 0 && gapPercentage > 0) {
+      final width = lerpDouble(0, gapExtent + gapPadding * 2, gapPercentage)!;
+      gapLeft =
+          rect.left +
+          (textDirection == TextDirection.rtl
+              ? gapStart + gapPadding - width
+              : gapStart - gapPadding);
+      gapRight = gapLeft + width;
+    }
+
+    final dots = <Offset>[];
+    for (final metric in (Path()..addRRect(outline)).computeMetrics()) {
+      final count = (metric.length / _dotSpacing).round();
+      for (var i = 0; i < count; i++) {
+        final dot = metric
+            .getTangentForOffset(metric.length * i / count)!
+            .position;
+        final onTopEdge = dot.dy < outline.top + 1;
+        if (onTopEdge && dot.dx > gapLeft && dot.dx < gapRight) continue;
+        dots.add(dot);
+      }
+    }
+    canvas.drawPoints(
+      PointMode.points,
+      dots,
+      Paint()
+        ..color = borderSide.color
+        ..strokeWidth = borderSide.width + 1
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+}
+
 ThemeData buildTheme() {
   final colorScheme = ColorScheme.fromSeed(
     seedColor: kPrimary,
@@ -32,7 +131,7 @@ ThemeData buildTheme() {
   final buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(8),
   );
-  final inputBorder = OutlineInputBorder(
+  final inputBorder = DottedInputBorder(
     borderRadius: BorderRadius.circular(8),
   );
 
