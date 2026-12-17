@@ -25,6 +25,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     super.initState();
     _loadDoctors();
   }
+
   Future<void> _loadDoctors() async {
     setState(() {
       _loading = true;
@@ -45,6 +46,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
       });
     }
   }
+
   Future<void> _logout() async {
     await ServiceScope.of(context).auth.signOut();
     if (!mounted) return;
@@ -55,22 +57,19 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   }
 
   void _openAppointments() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AppointmentsScreen()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const AppointmentsScreen()));
   }
 
   void _openBooking(Doctor d) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => BookingScreen(
-          doctorId: d.id,
-          doctorName: d.name,
-          city: d.city,
-        ),
+        builder: (_) =>
+            BookingScreen(doctorId: d.id, doctorName: d.name, city: d.city),
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     final email = ServiceScope.of(context).auth.currentEmail ?? '';
@@ -106,9 +105,12 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
       ),
     );
   }
-   Widget _buildBody() {
+
+  Widget _buildBody() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(key: K.doctorsLoading));
+      return const Center(
+        child: CircularProgressIndicator(key: K.doctorsLoading),
+      );
     }
     if (_error != null) {
       return Center(
@@ -116,7 +118,12 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_error!, key: K.doctorsError, textAlign: TextAlign.center, style: kErrorStyle),
+            Text(
+              _error!,
+              key: K.doctorsError,
+              textAlign: TextAlign.center,
+              style: kErrorStyle,
+            ),
             const SizedBox(height: 16),
             ElevatedButton(onPressed: _loadDoctors, child: const Text('Retry')),
           ],
@@ -139,7 +146,7 @@ class _DoctorCard extends StatelessWidget {
   final Doctor doctor;
   final VoidCallback onTap;
 
-   @override
+  @override
   Widget build(BuildContext context) {
     return Card(
       key: K.doctorCard(doctor.id),

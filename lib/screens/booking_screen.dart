@@ -6,6 +6,7 @@ import '../models/appointment.dart';
 import '../theme.dart';
 import '../utils/validators.dart';
 import '../variant.dart';
+import '../screens/appointments_screen.dart';
 
 class BookingScreen extends StatefulWidget {
   const BookingScreen({
@@ -93,7 +94,9 @@ class _BookingScreenState extends State<BookingScreen> {
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Booking saved')));
     // TEMPORARY until Screen 4 exists: go back to Doctors.
-    Navigator.of(context).pop();
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const AppointmentsScreen()),
+    );
   }
 
   @override
